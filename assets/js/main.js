@@ -4,114 +4,134 @@
 	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
 */
 
-(function ($) {
+(() => {
+	// Play initial animations on page load.
+	window.setTimeout(() => {
+		document.body.classList.remove('is-preload');
+	}, 100);
 
-    var $window = $(window),
-        $body = $('body');
+	// Skill navigation tiles.
+	const navContents = document.querySelectorAll('.r-nav-content');
+	const navSelects = document.querySelectorAll('.r-nav-select');
 
-    // Breakpoints.
-    breakpoints({
-        xlarge: ['1141px', '1680px'],
-        large: ['981px', '1140px'],
-        medium: ['737px', '980px'],
-        small: ['481px', '736px'],
-        xsmall: ['321px', '480px'],
-        xxsmall: [null, '320px']
-    });
+	navContents.forEach((el) => {
+		el.style.display = 'none';
+	});
 
-    // Play initial animations on page load.
-    // $window.on('load', function () {
-        window.setTimeout(function () {
-            $body.removeClass('is-preload');
-        }, 100);
-    // });
+	navSelects.forEach((el) => {
+		el.classList.remove('selected');
+		el.addEventListener('click', () => {
+			navContents.forEach((content) => {
+				content.style.display = 'none';
+			});
 
-    // Scrolly.
-    $('.scrolly').scrolly();
+			const targetEl = document.getElementById(`r-nav-${el.getAttribute('target')}`);
+			if (targetEl) {
+				targetEl.style.display = 'block';
+			}
 
-    $(".r-nav-content").hide()
-    // $("#r-nav-3").show()
-    $(".r-nav-select")
-        .removeClass("selected")
-        .click(function () {
-            $(".r-nav-content").hide()
-            $("#r-nav-" + $(this).attr("target")).show()
-            $(".r-nav-select")
-                .removeClass("selected")
-            $(this)
-                .addClass("selected")
-        }
-    )
+			navSelects.forEach((item) => {
+				item.classList.remove('selected');
+			});
+			el.classList.add('selected');
+		});
+	});
 
-    funFacts = [
-        "I can recite the first 103 digits of π.",
-        "I love dogs and all their funny expressions.",
-        "I sometimes memorize stuff for absolutely no reason.",
-        "Enthusiastic, Dedicated, Jovial, Optimistic, Positive, Special. That's my motto.",
-        "I believe native app development is the future.",
-        "I'm learning Japanese, I have memorized around 300 Kanji so far.",
-        "I can solve the Rubik's cube (up to 7x7), the Megaminx and others."
-    ];
+	// Smooth scrolling for .scrolly anchor links (registered after tab toggling so target layout is up to date).
+	document.querySelectorAll('.scrolly').forEach((link) => {
+		const href = link.getAttribute('href');
+		if (!href || !href.startsWith('#') || href.length < 2) {
+			return;
+		}
 
+		link.addEventListener('click', (event) => {
+			const target = document.getElementById(href.slice(1));
+			if (!target) {
+				return;
+			}
+			event.preventDefault();
+			target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		});
+	});
 
+	// Fun facts.
+	const funFacts = [
+		"I can recite the first 103 digits of π.",
+		"I love dogs and all their funny expressions.",
+		"I sometimes memorize stuff for absolutely no reason.",
+		"Enthusiastic, Dedicated, Jovial, Optimistic, Positive, Special. That's my motto.",
+		"I believe native app development is the future.",
+		"I'm learning Japanese, I have memorized around 300 Kanji so far.",
+		"I can solve the Rubik's cube (up to 7x7), the Megaminx and others."
+	];
 
-    $("#fun-fact-select").click(function (){
-        var idx = Math.floor(Math.random() * funFacts.length)
-        var randomFact = funFacts[idx];
-        $("#fun-fact").text(randomFact)
-        $("#fun-fact-select").attr("disabled", true).addClass("disabled")   
-        setTimeout(function (){
-            $("#fun-fact").text(":)")
-            $("#fun-fact-select").attr("disabled", false).removeClass("disabled")
-        }, 5000)
-    
-    })
+	const funFactButton = document.getElementById('fun-fact-select');
+	const funFactOutput = document.getElementById('fun-fact');
 
-    const animationElement = document.getElementById('title-animation');
+	if (funFactButton && funFactOutput) {
+		funFactButton.addEventListener('click', () => {
+			if (funFactButton.classList.contains('disabled')) {
+				return;
+			}
 
-    $(animationElement).bind("click", function() {
-        animationElement.pause();
-        animationElement.seek(0);
-        animationElement.play();
-    })
-    //
-    // let projectShow = function () {
-    //     $(".r-project-head").hide()
-    //     $("#r-project-head-" + $(this).attr("target")).show()
-    //     $("#r-project-content-" + $(this).attr("target")).show()
-    //     $(this)
-    //         .addClass("primary")
-    //         .text("close")
-    //         .removeClass("fa-angle-down").addClass("fa-angle-up")
-    //         .click(function () {
-    //             $("#r-project-content-" + $(this).attr("target")).hide()
-    //             $(".r-project-head").show()
-    //             $(".r-project-show").text("More").removeClass("primary").click(projectShow)
-    //         })
-    // }
-    //
-    // $(".r-project-content").hide()
-    // $(".r-project-show").click(projectShow)
+			const idx = Math.floor(Math.random() * funFacts.length);
+			funFactOutput.textContent = funFacts[idx];
+			funFactButton.setAttribute('disabled', 'true');
+			funFactButton.classList.add('disabled');
 
-    $(".r-project-show").click(function () {
-        $("#r-project-view-" + $(this).attr("target")).css("display", "block")
-    })
-    $(".r-project-close").click(function () {
-        $("#r-project-view-" + $(this).attr("target")).css("display", "none")
-    })
+			window.setTimeout(() => {
+				funFactOutput.textContent = ':)';
+				funFactButton.removeAttribute('disabled');
+				funFactButton.classList.remove('disabled');
+			}, 5000);
+		});
+	}
 
-    const imageLoadingDivs = document.querySelectorAll(".image-loading")
-    imageLoadingDivs.forEach(div => {
-        const img = div.querySelector("img")
-        function loaded() {
-            div.classList.add("image-loaded")
-        }
-        if(img.complete) {
-            loaded()
-        } else {
-            img.addEventListener("load", loaded)
-        }
-    })
+	// Replay title Lottie animation on click.
+	const animationElement = document.getElementById('title-animation');
+	if (animationElement) {
+		animationElement.addEventListener('click', () => {
+			animationElement.pause();
+			animationElement.seek(0);
+			animationElement.play();
+		});
+	}
 
+	// Project detail modals.
+	const toggleProjectView = (targetId, visible) => {
+		const view = document.getElementById(`r-project-view-${targetId}`);
+		if (view) {
+			view.style.display = visible ? 'block' : 'none';
+		}
+	};
 
-})(jQuery);
+	document.querySelectorAll('.r-project-show').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			toggleProjectView(btn.getAttribute('target'), true);
+		});
+	});
+
+	document.querySelectorAll('.r-project-close').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			toggleProjectView(btn.getAttribute('target'), false);
+		});
+	});
+
+	// Progressive image loading.
+	document.querySelectorAll('.image-loading').forEach((div) => {
+		const img = div.querySelector('img');
+		if (!img) {
+			return;
+		}
+
+		const loaded = () => {
+			div.classList.add('image-loaded');
+		};
+
+		if (img.complete) {
+			loaded();
+		} else {
+			img.addEventListener('load', loaded);
+		}
+	});
+})();
